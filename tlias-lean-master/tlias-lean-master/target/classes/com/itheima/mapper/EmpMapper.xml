@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.itheima.mapper.EmpMapper">
+    <insert id="add" useGeneratedKeys="true" keyProperty="id">
+        insert into emp(username, name, gender, phone, job, salary, image, entry_date, dept_id, create_time,
+                        update_time)
+        values (#{username}, #{name}, #{gender}, #{phone}, #{job}, #{salary}, #{image}, #{entryDate}, #{deptId},
+                #{createTime}, #{updateTime})
+    </insert>
+    <update id="update">
+        update emp
+        <set>
+            username=#{username},name=#{name},gender=#{gender},phone=#{phone},update_time=#{updateTime},
+            <if test="salary!=null and salary!=''">salary=#{salary},</if>
+            <if test="job!=null and job!=''">job=#{job},</if>
+            <if test="entryDate!=null">entry_date=#{entryDate},</if>
+            <if test="deptId!=null and deptId!=''">dept_id=#{deptId},</if>
+            <if test="image!=null and image!=''">image=#{image},</if>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="delete">
+        delete from emp where id in
+        <foreach collection="ids" item="id" separator="," open="(" close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="page" resultType="com.itheima.pojo.Emp">
+        select emp.*, dept.name deptName
+        from emp left join dept on emp.dept_id = dept.id
+        <where>
+            <if test="name!=null and name!=''">emp.name like concat('%',#{name},'%')</if>
+            <if test="gender !=null">and gender = #{gender}</if>
+            <if test="begin!=null and end!=null">
+                entry_date between #{begin} and #{end}
+            </if>
+        </where>
+        order by update_time desc
+    </select>
+    <select id="jobCount" resultType="com.itheima.pojo.PosCountPojo">
+        select case job
+                   when 1 then '班主任'
+                   when 2 then '讲师'
+                   when 3 then '学工主管'
+                   when 4 then '教研主管'
+                   when 5 then '咨询师'
+                   else '其他' end pos,
+               count(*)          num
+        from emp
+        group by job;
+    </select>
+<!--    <select id="genderCount" resultType="com.itheima.pojo.GenderCount">-->
+<!--        select case gender-->
+<!--                   when 1 then '男性员工'-->
+<!--                   when 2 then '女性员工'-->
+<!--                   else '性别未知' end name,count(gender) value-->
+<!--        from emp-->
+<!--        group by gender-->
+<!--    </select>-->
+    <select id="genderCount" resultType="com.itheima.pojo.GenderCount">
+        select if(gender=1,'男','女')  name,count(gender) value
+        from emp
+        group by gender
+    </select>
+    <select id="getUsernameAndPassword" resultType="com.itheima.pojo.Emp">
+        select * from emp where username=#{username} and password=#{password}
+    </select>
+</mapper>
